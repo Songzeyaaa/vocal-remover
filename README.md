@@ -4,6 +4,7 @@
 
 **从音乐分享链接直接提取伴奏——不用录屏，AI 分离人声，保留原始音质。**
 
+[![CI](https://github.com/Songzeyaaa/vocal-remover/actions/workflows/ci.yml/badge.svg)](https://github.com/Songzeyaaa/vocal-remover/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)]()

@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] — 2026-12-06
+
+### 修复
+
+- **缺少 numpy 依赖**：demucs 4.1 的 `requirements` 未声明 numpy，但其 `transformer.py`
+  直接 `import numpy`，在全新环境安装后运行会报 `ModuleNotFoundError`。
+  现已在 `requirements.txt` 中显式声明
+- `separate.py` 的依赖检查改为逐个探测 `numpy` / `torch` / `demucs`，
+  缺失时输出可直接复制的修复命令，而非抛出 traceback
+
+### 新增
+
+- `scripts/make_test_audio.py`：用 ffmpeg 的 lavfi 合成测试音频，无需外部素材
+- GitHub Actions 工作流：Ubuntu + macOS 双平台，覆盖语法检查、冒烟测试、
+  完整分离链路验证与 ruff 静态检查
+
 ## [1.0.0] — 2026-12-06
 
 ### 新增
