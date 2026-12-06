@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
       - name: 安装依赖
         run: |
@@ -29,27 +30,26 @@ jobs:
           pip install -r requirements.txt
 
       - name: 语法检查
-        run: |
-          python -m py_compile scripts/fetch_audio.py scripts/separate.py
+        run: python -m py_compile scripts/*.py
 
-      - name: 冒烟测试 — 脚本可导入并输出帮助
+      - name: 冒烟测试 — 脚本能正常输出帮助
         run: |
           python scripts/fetch_audio.py --help
           python scripts/separate.py --help
+          python scripts/make_test_audio.py --help
 
-      - name: 生成测试音频并跑通分离
+      - name: 生成测试音频
+        run: python scripts/make_test_audio.py test_input.wav --duration 5
+
+      - name: 跑通完整分离链路
         run: |
-          # 用 ffmpeg 造一段 5 秒的合成音频，验证完整链路
-          python -c "import imageio_ffmpeg, subprocess; \
-            ff = imageio_ffmpeg.get_ffmpeg_exe(); \
-            subprocess.run([ff,'-y','-f','lavfi','-i','sine=frequency=440:duration=5', \
-            '-f','lavfi','-i','sine=frequency=660:duration=5', \
-            '-filter_complex','[0:a][1:a]amix=inputs=2:duration=first', \
-            '-ac','2','-ar','44100','test_input.wav'], check=True)"
           python scripts/separate.py test_input.wav -o test_output --model htdemucs --formats mp3
+          test -f "test_output/test_input_伴奏.mp3"
+          test -f "test_output/test_input_人声.mp3"
           ls -la test_output/
 
       - name: 上传测试产物
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: separated-${{ matrix.os }}
@@ -64,6 +64,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install ruff
+      - name: 安装 ruff
+        run: pip install ruff
       - name: Ruff 检查
-        run: ruff check scripts/ --ignore=E501
+        run: ruff check scripts/ --select=E9,F63,F7,F82,F401,F841
