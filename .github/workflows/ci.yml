@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 语法检查
+        run: |
+          python -m py_compile scripts/fetch_audio.py scripts/separate.py
+
+      - name: 冒烟测试 — 脚本可导入并输出帮助
+        run: |
+          python scripts/fetch_audio.py --help
+          python scripts/separate.py --help
+
+      - name: 生成测试音频并跑通分离
+        run: |
+          # 用 ffmpeg 造一段 5 秒的合成音频，验证完整链路
+          python -c "import imageio_ffmpeg, subprocess; \
+            ff = imageio_ffmpeg.get_ffmpeg_exe(); \
+            subprocess.run([ff,'-y','-f','lavfi','-i','sine=frequency=440:duration=5', \
+            '-f','lavfi','-i','sine=frequency=660:duration=5', \
+            '-filter_complex','[0:a][1:a]amix=inputs=2:duration=first', \
+            '-ac','2','-ar','44100','test_input.wav'], check=True)"
+          python scripts/separate.py test_input.wav -o test_output --model htdemucs --formats mp3
+          ls -la test_output/
+
+      - name: 上传测试产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: separated-${{ matrix.os }}
+          path: test_output/
+          retention-days: 3
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - name: Ruff 检查
+        run: ruff check scripts/ --ignore=E501
