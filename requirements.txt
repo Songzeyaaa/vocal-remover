@@ -1,0 +1,12 @@
+# Vocal Remover — 依赖清单
+#
+# 安装（国内网络推荐走清华镜像）：
+#   pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+#
+# 注意：torch 的 wheel 约 138MB，直连 PyPI 极慢且镜像常在 80% 处断连。
+# 遇到下载失败请改用 references/setup.md 里的 curl 断点续传方案。
+
+torch>=2.0
+torchaudio>=2.0
+demucs>=4.0,<5.0
+imageio-ffmpeg>=0.4

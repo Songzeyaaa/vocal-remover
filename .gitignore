@@ -1,0 +1,47 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+build/
+dist/
+.venv/
+venv/
+env/
+
+# ---- 音频输出 ----
+# 分离产物通常很大，不要提交进仓库
+# 用锚定路径匹配，避免误伤 examples/demo/separated/
+/output/
+/work/
+/separated/
+
+# 大体积无损音频不入库
+*.wav
+*.flac
+
+# 只保留演示用的 MP3 素材
+*.mp3
+!/examples/demo/separated/*.mp3
+
+# ---- 模型缓存 ----
+*.pth
+*.pt
+*.ckpt
+.cache/
+
+# ---- macOS ----
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ---- IDE / 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- 日志 ----
+*.log
+pip_install.log
+demucs.log
