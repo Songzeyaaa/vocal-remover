@@ -49,8 +49,19 @@ def find_ffmpeg():
 
 
 def check_demucs():
+    """检查 demucs 与 torch 是否可用，并给出可执行的修复提示。"""
+    missing = []
+    for mod in ("numpy", "torch", "demucs"):
+        try:
+            __import__(mod)
+        except ImportError:
+            missing.append(mod)
+    if missing:
+        hint = "pip install " + " ".join(missing)
+        if "numpy" in missing:
+            hint += "  # demucs 未声明 numpy 依赖，需手动安装"
+        return False, f"缺少依赖: {', '.join(missing)}。修复: {hint}"
     try:
-        import demucs  # noqa: F401
         import torch
         return True, torch
     except Exception as e:

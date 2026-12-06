@@ -6,6 +6,10 @@
 # 注意：torch 的 wheel 约 138MB，直连 PyPI 极慢且镜像常在 80% 处断连。
 # 遇到下载失败请改用 references/setup.md 里的 curl 断点续传方案。
 
+# demucs 4.1 未在自身依赖中声明 numpy，但其 transformer.py 直接 import numpy，
+# 缺失会报 "ModuleNotFoundError: No module named 'numpy'"，因此必须显式声明。
+numpy>=1.21
+
 torch>=2.0
 torchaudio>=2.0
 demucs>=4.0,<5.0
